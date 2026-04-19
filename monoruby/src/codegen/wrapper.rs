@@ -34,13 +34,19 @@ impl Codegen {
             }
             FuncKind::Proc(proc) => {
                 //self.vm_execute_gc();
-                let outer_ptr = match proc.outer_lfp() {
-                    Some(outer) => outer.as_ptr() as usize,
-                    None => 0,
-                };
+                // The Proc's outer_lfp may be rewritten by lazy heap
+                // promotion after wrapper codegen completes (the proc
+                // captures a still-live stack frame whose escapee slot
+                // includes `proc.outer_lfp`; when the frame returns, the
+                // slot is overwritten with a heap pointer). Load
+                // outer_lfp from the stable RValue address at runtime
+                // instead of baking the captured-time value into
+                // machine code.
+                let rvalue_addr = proc.as_ptr() as u64;
                 monoasm! { &mut self.jit,
                     movl rdx, (proc.func_id().get());
-                    movq rax, (outer_ptr);
+                    movq rax, (rvalue_addr);
+                    movq rax, [rax + (RVALUE_OFFSET_PROC_OUTER as i32)];
                 }
                 // rax: outer, rdx: FuncId
                 self.get_func_data();

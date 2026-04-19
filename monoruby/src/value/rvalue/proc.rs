@@ -40,8 +40,9 @@ impl Proc {
 }
 
 #[derive(Debug, Clone)]
+#[repr(C)]
 pub struct ProcInner {
-    outer_lfp: Option<Lfp>,
+    pub(super) outer_lfp: Option<Lfp>,
     func_id: FuncId,
     self_value: Value,
     pc: BytecodePtr,

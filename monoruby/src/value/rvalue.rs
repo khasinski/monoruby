@@ -56,6 +56,14 @@ pub const RVALUE_OFFSET_ARY_CAPA: usize = RVALUE_OFFSET_KIND + smallvec::OFFSET_
 pub const RVALUE_OFFSET_INLINE: usize = RVALUE_OFFSET_KIND + smallvec::OFFSET_INLINE;
 pub const RVALUE_OFFSET_HEAP_PTR: usize = RVALUE_OFFSET_KIND + smallvec::OFFSET_HEAP_PTR;
 pub const RVALUE_OFFSET_HEAP_LEN: usize = RVALUE_OFFSET_KIND + smallvec::OFFSET_HEAP_LEN;
+/// Offset of `ProcInner.outer_lfp` (8-byte `Option<Lfp>`) inside RValue.
+/// Used by gen_wrapper to load the current outer_lfp at runtime instead
+/// of baking a stale stack-lfp pointer into the wrapper's machine code
+/// (lazy heap promotion rewrites this slot after wrapper codegen).
+/// ProcInner is not `#[repr(C)]`, so Rust may reorder its fields — use
+/// `offset_of!` to get the true offset.
+pub const RVALUE_OFFSET_PROC_OUTER: usize =
+    RVALUE_OFFSET_KIND + std::mem::offset_of!(self::proc::ProcInner, outer_lfp);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct ObjTy(std::num::NonZeroU8);
